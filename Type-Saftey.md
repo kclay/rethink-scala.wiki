@@ -1,0 +1,47 @@
+Rethinkscala tries to retain type saftey while you are writing your quries, so that there is no guess work/casting needed after the returns are returned.
+
+By default all table row results will be wrapped in a special class called `Document` , which is located under `com.rethinkscala.Document`. This this class has methods that will allow you to manual extract values from the return set and cast as needed, for example take the giving row stored in our table named "foos".
+```json
+{
+  "id":1,
+  "foo":"Bar",
+  "index":10
+}
+```
+
+One could extract the following results as so:
+
+```scala
+r.table.get(1).run match{
+case Left(e:RethinkError)=>
+case Right(d:Document) => println((d \ "index").as[Int]) // outputs 10
+}
+```
+
+There are also other methods such as:
+```scala
+// returns your json as a Map[String,Any]
+def toMap:Map[String,Any] 
+
+//returns the raw json
+def asRaw:String 
+
+//returns either a List[(String,Any)] (in the case the json returned an object) or List[Any] (in the case the query returned an array)
+def toList:List[Any]
+```
+
+# Casting
+Currently rethinkscala doesn't support type-safety for [nested objects](https://github.com/kclay/rethink-scala/issues/9). So you may need to cast values when working with `Var` inside functions like `map/filter`
+
+For example if you wanted to reproduce the following query
+```javascript
+r.table('marvel').get('IronMan').getField('firstAppearance').run(conn)
+```
+where "firstAppearance" is of type `String` , you can do the following
+```scala
+
+r.table("marvel").get("Ironman").string("firstApperance")
+r.table("marvel").get("Ironman").("firstApperance").mkString
+r.table("marvel").get("Ironman").field("firstApperance").mkString
+```
+
