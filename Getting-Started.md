@@ -20,6 +20,23 @@ import com.rethinkscala.Async._
 ```
 
 This will include all helper function as well as all implicits to make writing rql a breeze.
+
+Starting with 0.4.7-SNAPSHOT you can import an experimental feature which will provide a more functional way of working with query results (Try)
+
+```scala
+import com.rethinkscala.Blocking.functional._
+
+case class CastBean(name:String,values:List[Int])
+
+var table = r.tableAs[CastBean]("cast")
+table.insert(CastBean("foo",List(1,2,3,4))).run
+
+val values = table(0) \ "values"
+
+var results:Try[Seq[Int]] = values.toSeq[Int].run
+```
+
+This will allow you to use for comprehension 
  
 
 # Setting up connection
