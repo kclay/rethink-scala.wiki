@@ -72,3 +72,15 @@ object.anyMap("field")
 
 ```
 
+Casting support doesn't stop at documents, you can also cast the table.
+``` scala
+case class Foo(value:String)
+var table  = r.table("foo") // Table[Document]
+var foos = table.to[Foo] // Table[Foo]
+var foos2 = r.tableAs[Foo]("foo") // Table[Foo]
+
+val results:Either[RethinkError,Seq[Foo]] = foos.run 
+```
+
+
+
