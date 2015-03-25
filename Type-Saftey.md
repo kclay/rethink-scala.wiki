@@ -40,9 +40,9 @@ r.table('marvel').get('IronMan').getField('firstAppearance').run(conn)
 where "firstAppearance" is of type `String` , you can do the following
 ```scala
 
-r.table("marvel").get("Ironman").string("firstApperance")
-r.table("marvel").get("Ironman").("firstApperance").mkString
-r.table("marvel").get("Ironman").field("firstApperance").mkString
-(r.table("marvel").get("Ironman") \ "firstApperance").mkString
+val result:Either[RethinkError,String] = r.table("marvel").get("Ironman").string("firstApperance").run
+val result:Either[RethinkError,String] = r.table("marvel").get("Ironman").("firstApperance").mkString.run
+val result:Either[RethinkError,String] = r.table("marvel").get("Ironman").field("firstApperance").mkString.run
+val result:Either[RethinkError,String] = (r.table("marvel").get("Ironman") \ "firstApperance").mkString.run
 ```
 
