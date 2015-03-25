@@ -43,5 +43,6 @@ where "firstAppearance" is of type `String` , you can do the following
 r.table("marvel").get("Ironman").string("firstApperance")
 r.table("marvel").get("Ironman").("firstApperance").mkString
 r.table("marvel").get("Ironman").field("firstApperance").mkString
+(r.table("marvel").get("Ironman") \ "firstApperance").mkString
 ```
 
