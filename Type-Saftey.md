@@ -31,7 +31,7 @@ def toList:List[Any]
 ```
 
 # Casting
-Currently rethinkscala doesn't support type-safety for [nested objects](https://github.com/kclay/rethink-scala/issues/9). So you may need to cast values when working with `Var` inside functions like `map/filter`
+Currently rethinkscala doesn't support type-safety for [nested objects](https://github.com/kclay/rethink-scala/issues/9). So you may need to cast values when working with `Var` inside functions like `map/filter` or when accessing nested field values via `\` or `field(name:String)` calls. 
 
 For example if you wanted to reproduce the following query
 ```javascript
@@ -44,5 +44,31 @@ val result:Either[RethinkError,String] = r.table("marvel").get("Ironman").string
 val result:Either[RethinkError,String] = r.table("marvel").get("Ironman").("firstApperance").mkString.run
 val result:Either[RethinkError,String] = r.table("marvel").get("Ironman").field("firstApperance").mkString.run
 val result:Either[RethinkError,String] = (r.table("marvel").get("Ironman") \ "firstApperance").mkString.run
+```
+
+Other methods are as follows:
+When you already have a field reference call one of the following methods to cast
+```scala
+field.toInt
+field.toDouble
+field.mkString
+field.toAnySeq
+field.toSeq[T]
+field.asMap
+field.toMap[T]
+```
+
+When you don't have a field reference already but want to fetch field and cast all in one operation
+```scala
+
+object.int("field")
+object.double("field")
+object.float("field")
+object.string("field")
+object.seq[T]("field")
+object.anySeq("field")
+object.map[T]("field")
+object.anyMap("field")
+
 ```
 
