@@ -82,5 +82,49 @@ var foos2 = r.tableAs[Foo]("foo") // Table[Foo]
 val results:Either[RethinkError,Seq[Foo]] = foos.run 
 ```
 
+#Nested Values
 
+Sometimes you may need to cast a value to its apporapite types to `prove` to scala that a giving condition is valid or to provide type hints prior to executing the query. This normally happens when working with nested results as the driver can't infer its return type as of yet.
+
+Say you have this query in the javascript driver, to rewrite it for Scala you would do the following query.
+```javascript
+r.db("notifications").table("conversations").get("962c7fc3-0ed1-4fd6-b4fd-2956e8f0c8aa").update(
+  {"messages":r.row("messages").filter(function(msg) {return msg("created").ne(1428641056382)}).insertAt(
+    r.row("messages").map(function(msg) {return msg("created")}).indexesOf(1428641056382)(0), 
+    r.row("messages").filter({"created": 1428641056382})(0).merge(
+      function(msg) { return {"unread": msg("unread").filter(
+        function(id) {return id.ne("5465402d49c1ca1800003a40")}
+      )}}
+    )
+  )}
+)
+
+```
+
+
+```scala
+val convId ="962c7fc3-0ed1-4fd6-b4fd-2956e8f0c8aa"
+val message = 1428641056382L;
+var partId = "5465402d49c1ca1800003a40";
+convos.get(convId)
+  .update(doc => {
+
+
+  Map("messages" -> doc("messages").filter(msg => msg("created").ne(message)).insertAt(
+    doc("messages").toSeq[Message].map(v => v("created").toLong).indexesOf(message)(0).index,
+
+    doc("messages").filter(msg => msg("created").eq(message))(0).merge(
+      Map("unread" -> doc("messages").filter(msg =>
+        msg("created").eq(message))(0)("unread").filter(id => id.ne(partId))
+      )
+    )
+  ))
+})
+```
+
+You will notice that we had to cast to Message to prove our map results. Rethinkscala comes with a class named `CanMap[-From, -To <: Typed, Out]` that tries to mimics `CanBuildFrom[-From, -Elem, +To]` . Some common conversion are added to [Implictis.scala](https://github.com/kclay/rethink-scala/blob/master/core/src/main/scala/com/rethinkscala/Implicits.scala#L143) that are brought into scope when you import `Blocking._` ,`Blocking.functional._` or  `Async._`.
+
+In this case the `implicit def mapDocumentToDouble[T <: AnyRef] = CanMap[T, Numeric, Double]` is used to prove the return type. The use of this implicit allows for the compiler to know that the return value is of type `Numeric` (Int,Double,Long,Float all fall under this) and allows the use of the `indexesOf` function after the map. 
+
+While this class is powerfully not all cases are included by default and if you need to add a custom one its pretty simple to do so 
 
