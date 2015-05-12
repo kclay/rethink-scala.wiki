@@ -67,7 +67,7 @@ object.float("field")
 object.string("field")
 object.seq[T]("field")
 object.anySeq("field")
-object.map[T]("field")
+object.mapOf[T]("field")
 object.anyMap("field")
 
 ```
